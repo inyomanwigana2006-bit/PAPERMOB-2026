@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "canva-mob",
+    "production": "canva-mob-prod",
+    "staging": "canva-mob-staging"
+  },
+  "targets": {},
+  "etags": {}
+}

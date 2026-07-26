@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://canvamob.io/schema/pmob/1.0.0",
+  "title": "PMob Document",
+  "description": "Universal PaperMob Design Document Format",
+  "type": "object",
+  "required": ["id", "version", "name", "width", "height", "unit", "layers", "cells", "grid"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid", "description": "Unique document ID (UUID v4)" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "PMOB format version (semver)" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "width": { "type": "number", "minimum": 1, "maximum": 10000 },
+    "height": { "type": "number", "minimum": 1, "maximum": 10000 },
+    "unit": { "type": "string", "enum": ["mm", "px", "cm", "in"] },
+    "dpi": { "type": "number", "minimum": 72, "maximum": 600, "default": 72 },
+    "colors": { "$ref": "#/definitions/PMobColorPalette" },
+    "layers": { "type": "array", "items": { "$ref": "#/definitions/PMobLayer" } },
+    "cells": { "type": "array", "items": { "$ref": "#/definitions/PMobCell" } },
+    "grid": { "$ref": "#/definitions/PMobGridConfig" },
+    "animations": { "type": "array", "items": { "$ref": "#/definitions/PMobAnimation" } },
+    "transitions": { "type": "array", "items": { "$ref": "#/definitions/PMobTransition" } },
+    "metadata": { "$ref": "#/definitions/PMobMetadata" },
+    "settings": { "$ref": "#/definitions/PMobSettings" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "authorId": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" }, "maxItems": 20 }
+  },
+  "definitions": {
+    "PMobGridConfig": {
+      "type": "object",
+      "required": ["enabled", "type", "columns", "rows"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["fixed", "fluid", "custom", "baseline"] },
+        "columns": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "rows": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "columnWidth": { "type": "number", "minimum": 0 },
+        "rowHeight": { "type": "number", "minimum": 0 },
+        "gutterH": { "type": "number", "minimum": 0 },
+        "gutterV": { "type": "number", "minimum": 0 },
+        "marginTop": { "type": "number", "minimum": 0 },
+        "marginRight": { "type": "number", "minimum": 0 },
+        "marginBottom": { "type": "number", "minimum": 0 },
+        "marginLeft": { "type": "number", "minimum": 0 },
+        "snapToGrid": { "type": "boolean", "default": true },
+        "snapThreshold": { "type": "number", "minimum": 1, "maximum": 50, "default": 8 },
+        "showGrid": { "type": "boolean", "default": true },
+        "gridColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "default": "#0066FF" },
+        "gridOpacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.15 },
+        "cellBorderRadius": { "type": "number", "minimum": 0 },
+        "customCellSizes": { "type": "array", "items": { "$ref": "#/definitions/PMobCellSize" } }
+      }
+    },
+    "PMobCellSize": {
+      "type": "object",
+      "properties": {
+        "cellId": { "type": "string" },
+        "colSpan": { "type": "integer", "minimum": 1 },
+        "rowSpan": { "type": "integer", "minimum": 1 },
+        "width": { "type": "number" },
+        "height": { "type": "number" }
+      }
+    },
+    "PMobCell": {
+      "type": "object",
+      "required": ["id", "row", "col", "colSpan", "rowSpan"],
+      "properties": {
+        "id": { "type": "string" },
+        "row": { "type": "integer", "minimum": 0 },
+        "col": { "type": "integer", "minimum": 0 },
+        "colSpan": { "type": "integer", "minimum": 1 },
+        "rowSpan": { "type": "integer", "minimum": 1 },
+        "layerIds": { "type": "array", "items": { "type": "string" } },
+        "backgroundColor": { "type": "string" },
+        "padding": { "type": "number", "minimum": 0 },
+        "locked": { "type": "boolean", "default": false },
+        "visible": { "type": "boolean", "default": true }
+      }
+    },
+    "PMobColorPalette": {
+      "type": "object",
+      "properties": {
+        "primary": { "type": "string" },
+        "secondary": { "type": "string" },
+        "accent": { "type": "string" },
+        "background": { "type": "string" },
+        "foreground": { "type": "string" },
+        "custom": { "type": "array" }
+      }
+    },
+    "PMobLayer": {
+      "type": "object",
+      "required": ["id", "name", "type", "x", "y", "width", "height"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "shape", "image", "svg", "cell", "group"] },
+        "x": { "type": "number" }, "y": { "type": "number" },
+        "width": { "type": "number", "minimum": 0 },
+        "height": { "type": "number", "minimum": 0 },
+        "rotation": { "type": "number", "minimum": -360, "maximum": 360 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "locked": { "type": "boolean" }, "visible": { "type": "boolean" },
+        "zIndex": { "type": "integer" }
+      }
+    },
+    "PMobAnimation": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" },
+        "duration": { "type": "number", "minimum": 0 },
+        "delay": { "type": "number", "minimum": 0 },
+        "easing": { "type": "string" },
+        "loop": { "type": "boolean" },
+        "keyframes": { "type": "array" }
+      }
+    },
+    "PMobTransition": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" }, "name": { "type": "string" },
+        "mode": { "type": "string", "enum": ["auto", "custom"] },
+        "type": { "type": "string" },
+        "properties": { "type": "object" }
+      }
+    },
+    "PMobMetadata": {
+      "type": "object",
+      "properties": {
+        "author": { "type": "string" }, "description": { "type": "string" },
+        "keywords": { "type": "array", "items": { "type": "string" } },
+        "license": { "type": "string" }, "sourceApp": { "type": "string" }
+      }
+    },
+    "PMobSettings": {
+      "type": "object",
+      "properties": {
+        "backgroundColor": { "type": "string" },
+        "showRulers": { "type": "boolean" },
+        "showGuides": { "type": "boolean" },
+        "snapToObjects": { "type": "boolean" },
+        "snapToGrid": { "type": "boolean" },
+        "unit": { "type": "string" },
+        "canvasColor": { "type": "string" }
+      }
+    }
+  }
+}

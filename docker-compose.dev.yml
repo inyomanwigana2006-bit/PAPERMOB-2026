@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./src:/app/src
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    env_file: .env
+    depends_on:
+      - redis
+    command: npm run dev
+  
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    command: redis-server
+  
+  firebase-emulator:
+    image: andreysenov/firebase-tools:latest
+    ports:
+      - '4000:4000'
+      - '5000:5000'
+      - '5001:5001'
+      - '8080:8080'
+      - '9099:9099'
+      - '9199:9199'
+    volumes:
+      - ./firebase.json:/home/node/firebase.json
+      - ./firestore.rules:/home/node/firestore.rules
+      - ./storage.rules:/home/node/storage.rules
+    command: firebase emulators:start --project demo-canva-mob
